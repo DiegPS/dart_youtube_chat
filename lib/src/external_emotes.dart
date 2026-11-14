@@ -86,6 +86,7 @@ final class YoutubeExternalEmoteLoader {
           result[name] = _emoji(
             name,
             source.startsWith('//') ? 'https:$source' : source,
+            isZeroWidth: item['modifier'] == true,
           );
         }
       }
@@ -108,6 +109,7 @@ final class YoutubeExternalEmoteLoader {
           item['name'] as String: _emoji(
             item['name'] as String,
             'https://cdn.7tv.app/emote/${item['id']}/1x.webp',
+            isZeroWidth: _isSevenTvZeroWidth(item),
           ),
     };
   }
@@ -126,12 +128,31 @@ final class YoutubeExternalEmoteLoader {
     return jsonDecode(response.body);
   }
 
-  EmojiItem _emoji(String name, String url) => EmojiItem(
+  EmojiItem _emoji(
+    String name,
+    String url, {
+    bool isZeroWidth = false,
+  }) =>
+      EmojiItem(
         url: url,
         alt: name,
         emojiText: name,
         isCustomEmoji: true,
+        isZeroWidth: isZeroWidth,
       );
+
+  static bool _isSevenTvZeroWidth(Map<dynamic, dynamic> activeEmote) {
+    final data = activeEmote['data'];
+    final dataFlags = data is Map ? _intFlag(data['flags']) : 0;
+    return _intFlag(activeEmote['flags']) & 1 != 0 || dataFlags & 256 != 0;
+  }
+
+  static int _intFlag(Object? value) => switch (value) {
+        int flag => flag,
+        num flag => flag.toInt(),
+        String flag => int.tryParse(flag) ?? 0,
+        _ => 0,
+      };
 
   void close() {
     if (_ownsClient) _client.close();

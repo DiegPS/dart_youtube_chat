@@ -18,11 +18,14 @@ void main() {
             ),
           'api.frankerfacez.com' => http.Response(
               '{"sets":{"1":{"emoticons":[{"name":"FfzYT",'
-              '"urls":{"1":"//ffz/youtube"}}]}}}',
+              '"modifier":true,"urls":{"1":"//ffz/youtube"}}]}}}',
               200,
             ),
           _ => http.Response(
-              '{"emote_set":{"emotes":[{"id":"s","name":"SevenYT"}]}}',
+              '{"emote_set":{"emotes":[{"id":"s","name":"SevenYT",'
+              '"flags":1,"data":{"flags":256}},'
+              '{"id":"p","name":"PrivateOnly","flags":2,'
+              '"data":{"flags":1}}]}}',
               200,
             ),
         };
@@ -32,6 +35,9 @@ void main() {
     final emotes = await loader.load('UC123');
 
     expect(emotes.keys, containsAll(['BttvYT', 'FfzYT', 'SevenYT']));
+    expect(emotes['FfzYT']?.isZeroWidth, isTrue);
+    expect(emotes['SevenYT']?.isZeroWidth, isTrue);
+    expect(emotes['PrivateOnly']?.isZeroWidth, isFalse);
     expect(
         requested.map((uri) => uri.toString()),
         containsAll([

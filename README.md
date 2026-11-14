@@ -31,7 +31,8 @@ only as read-only data.
 - Message-ID deduplication with bounded memory.
 - Typed text, custom emoji, memberships, Super Chats, and paid stickers.
 - Optional channel-specific BetterTTV, FrankerFaceZ, and 7TV emotes whenever
-  the live page exposes the broadcaster's channel ID directly.
+  the live page exposes the broadcaster's channel ID directly, including
+  FFZ/7TV zero-width modifier metadata.
 - Typed deletion, banner, ticker, notice, poll, tooltip, and gift events.
 - Full image variant lists, dimensions, HTTPS normalization, and size selection.
 - Incremental metadata batches plus an accumulated metadata snapshot.

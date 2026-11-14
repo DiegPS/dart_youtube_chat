@@ -168,6 +168,7 @@ class EmojiItem {
   final String alt;
   final String emojiText;
   final bool isCustomEmoji;
+  final bool isZeroWidth;
   final List<ImageVariant> variants;
 
   const EmojiItem({
@@ -175,6 +176,7 @@ class EmojiItem {
     required this.alt,
     required this.emojiText,
     required this.isCustomEmoji,
+    this.isZeroWidth = false,
     this.variants = const [],
   });
 

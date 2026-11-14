@@ -1,3 +1,7 @@
+## 0.7.0
+
+- Preserve FFZ modifier and 7TV zero-width flags for layered rendering.
+
 ## 0.6.0
 
 - Extract the broadcaster channel ID directly from the live page.
