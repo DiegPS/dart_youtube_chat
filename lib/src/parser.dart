@@ -3,6 +3,13 @@ import 'package:dart_youtube_chat/src/types/yt_response.dart';
 
 final _regexCanonical = RegExp(
     r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=(.+?)">');
+// Some page variants ship href="undefined"; these always name the main video.
+final _regexVideoIdFallbacks = [
+  RegExp(
+      r'''['"]videoDetails['"]\s*:\s*\{\s*['"]videoId['"]\s*:\s*['"]([A-Za-z0-9_-]{11})['"]'''),
+  RegExp(
+      r'''['"]likeEndpoint['"]\s*:\s*\{\s*['"]status['"]\s*:\s*['"][A-Z]+['"]\s*,\s*['"]target['"]\s*:\s*\{\s*['"]videoId['"]\s*:\s*['"]([A-Za-z0-9_-]{11})['"]'''),
+];
 final _regexIsReplay = RegExp(r'''['"]isReplay['"]\s*:\s*(true)''');
 final _regexApiKey =
     RegExp(r'''['"]INNERTUBE_API_KEY['"]\s*:\s*['"](.+?)['"]''');
@@ -21,11 +28,13 @@ final _regexExternalChannelId = RegExp(
 /// Parses the raw HTML of a YouTube live page and returns [FetchOptions].
 /// Throws if the stream is finished, not found, or required fields are missing.
 FetchOptions getOptionsFromLivePage(String html) {
-  final liveIdMatch = _regexCanonical.firstMatch(html);
-  if (liveIdMatch == null) {
+  final liveId = _regexCanonical.firstMatch(html)?.group(1) ??
+      _regexVideoIdFallbacks
+          .map((regex) => regex.firstMatch(html)?.group(1))
+          .firstWhere((id) => id != null, orElse: () => null);
+  if (liveId == null) {
     throw Exception('Live stream was not found');
   }
-  final liveId = liveIdMatch.group(1)!;
 
   if (_regexIsReplay.hasMatch(html)) {
     throw Exception('$liveId is a finished live stream');
